@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: ingijy/pywrkr
-          ref: 77f3a692fb7473abe06c7d110f4f7335c4108679
+          ref: 7da807f143420184761da53020ec54aeeab7696b
           fetch-depth: 2
           persist-credentials: false
           path: upstream
@@ -26,11 +26,11 @@ jobs:
       - name: Check the diff and install test dependencies
         working-directory: upstream
         run: |
-          test "$(git rev-parse HEAD^)" = 'e709da67a718e763238bcb70b48b64f09aef13e4'
+          test "$(git rev-parse HEAD^)" = '77f3a692fb7473abe06c7d110f4f7335c4108679'
           git diff --check HEAD^
           git diff --stat HEAD^
           uv sync --frozen --extra dev --extra lint
-      - name: Prove that the original implementation fails the new tests
+      - name: Reproduce the two regressions on the first PR commit
         working-directory: upstream
         run: |
           source .venv/bin/activate
@@ -40,7 +40,7 @@ jobs:
           git restore src/pywrkr/har_import.py
           cat "$RUNNER_TEMP/before.txt"
           test "$status" = 1
-          grep -F 'FAILED (failures=4)' "$RUNNER_TEMP/before.txt"
+          grep -F 'FAILED (failures=2)' "$RUNNER_TEMP/before.txt"
       - name: Run both HAR test modules and compare offline CLI output
         run: |
           source upstream/.venv/bin/activate
