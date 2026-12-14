@@ -1,0 +1,65 @@
+name: Verify offline HAR import
+on:
+  push:
+    branches: ['test/pywrkr-har-import']
+permissions:
+  contents: read
+jobs:
+  downstream:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ingijy/pywrkr
+          ref: 77f3a692fb7473abe06c7d110f4f7335c4108679
+          fetch-depth: 2
+          persist-credentials: false
+          path: upstream
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86
+        with:
+          python-version: '3.14'
+          enable-cache: false
+      - name: Check the diff and install test dependencies
+        working-directory: upstream
+        run: |
+          test "$(git rev-parse HEAD^)" = 'e709da67a718e763238bcb70b48b64f09aef13e4'
+          git diff --check HEAD^
+          git diff --stat HEAD^
+          uv sync --frozen --extra dev --extra lint
+      - name: Prove that the original implementation fails the new tests
+        working-directory: upstream
+        run: |
+          source .venv/bin/activate
+          git show HEAD^:src/pywrkr/har_import.py > src/pywrkr/har_import.py
+          status=0
+          python -m unittest discover -s tests -p test_har_import.py -k TestConvertHar > "$RUNNER_TEMP/before.txt" 2>&1 || status=$?
+          git restore src/pywrkr/har_import.py
+          cat "$RUNNER_TEMP/before.txt"
+          test "$status" = 1
+          grep -F 'FAILED (failures=4)' "$RUNNER_TEMP/before.txt"
+      - name: Run both HAR test modules and compare offline CLI output
+        run: |
+          source upstream/.venv/bin/activate
+          (cd upstream && pytest -n 0 -q tests/test_har_import.py tests/test_audit_har_import.py)
+          python integrations/pywrkr/check_import.py
+      - name: Check formatting, lint and types
+        working-directory: upstream
+        run: |
+          source .venv/bin/activate
+          ruff format --check .
+          ruff check .
+          python -m mypy src/pywrkr/ --ignore-missing-imports --disable-error-code import-untyped
+      - name: Run the upstream Python suite
+        working-directory: upstream
+        run: |
+          source .venv/bin/activate
+          pytest -q --tb=short
+      - name: Run the upstream commit hooks
+        working-directory: upstream
+        run: |
+          uvx pre-commit run --all-files
+          git diff --exit-code
