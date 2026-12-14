@@ -67,3 +67,24 @@ jobs:
           npx --yes "$url" --demo
           npx --yes "$url" --viewer
           test -s har-replay-check.html
+
+  post-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Compare native, default and custom POST replay offline
+        working-directory: integrations/advanced-har
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] && ! git diff --quiet HEAD^ HEAD -- post-text.patch post-replay.spec.ts verify-post.sh; then
+            bash verify-post.sh --full
+          else
+            bash verify-post.sh
+          fi

@@ -23,3 +23,11 @@ The verifier also compares all ten existing matcher tests before and after apply
 Use `bash verify.sh --full` to install the locked Playwright Chromium headless shell into the temporary folder and run the full upstream suite with its original configuration. Its setup needs live demo services. Run this mode on a clean CI host. Neither mode publishes a package or touches your working tree.
 
 To decide when to use rotation, run [HAR Replay Check](../../README.md) first. Review the recorded requests and tied scores manually. The checker models Playwright's built-in lookup. A custom scorer may produce different matches.
+
+## Diagnosing POST misses
+
+A missing response can also come from the POST comparator. The independent experiment in [post-replay.spec.ts](post-replay.spec.ts) records two form bodies, two text bodies and two JSON bodies at one endpoint. It closes the loopback server, turns the replay context offline and requests the six bodies in reverse order. The last probe was never recorded and must fail. Native Playwright, the default matcher and the built-in custom matcher see the same HAR.
+
+Run `bash verify-post.sh` on a Linux development host with Git, Node 24 and npm. It fetches the pinned source, installs its locked dependencies and Chromium headless shell in a temporary directory, then tests both the original and [the proposed fix](post-text.patch). With `--full` it also runs the original suite, including its external demo services. The POST experiment is independent of the rotation patch.
+
+The comparison concerns identical nonempty text bodies. It neither handles attached binary requests nor establishes the cause of the timing symptoms in [upstream issue 97](https://github.com/NoamGaash/playwright-advanced-har/issues/97). The checker itself models Playwright's native routing.

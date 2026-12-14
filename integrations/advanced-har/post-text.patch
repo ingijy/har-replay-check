@@ -1,0 +1,48 @@
+diff --git a/src/utils/matchers/comparators.ts b/src/utils/matchers/comparators.ts
+index 894c710..50f3fe1 100644
+--- a/src/utils/matchers/comparators.ts
++++ b/src/utils/matchers/comparators.ts
+@@ -1,6 +1,8 @@
+ import { Header } from "har-format";
+ 
+ export function jsonEquals(a: string, b: string) {
++	// Identical form or plain-text bodies can match without parsing them as JSON.
++	if (a !== "" && a === b) return true;
+ 	try {
+ 		a = JSON.parse(a);
+ 		b = JSON.parse(b);
+diff --git a/tests/postData.spec.ts b/tests/postData.spec.ts
+new file mode 100644
+index 0000000..4295335
+--- /dev/null
++++ b/tests/postData.spec.ts
+@@ -0,0 +1,29 @@
++import { expect, test, type Request } from "@playwright/test";
++import type { Entry } from "har-format";
++import { customMatcher, defaultMatcher } from "../lib";
++
++const url = "https://shop.example/items";
++const request = (text: string) =>
++	({ method: () => "POST", url: () => url, headers: () => ({}), postData: () => text }) as Request;
++const recorded = (text: string) =>
++	({ request: { method: "POST", url, headers: [], postData: { text } } }) as unknown as Entry;
++
++const matchers = [
++	["default", defaultMatcher],
++	["custom", customMatcher()],
++] as const;
++
++for (const [name, matcher] of matchers) {
++	test(name + " matcher accepts identical form and text POST bodies", async () => {
++		for (const body of ["item=1&sort=asc", "hello world"]) {
++			expect(await matcher(request(body), recorded(body))).toBeGreaterThanOrEqual(0);
++			expect(await matcher(request(body), recorded(body + "2"))).toBe(-1);
++		}
++	});
++
++	test(name + " matcher still compares JSON and rejects a string with missing quotes", async () => {
++		expect(await matcher(request("[1, 2]"), recorded("[1,2]"))).toBeGreaterThanOrEqual(0);
++		expect(await matcher(request("[1, 2]"), recorded("[1,3]"))).toBe(-1);
++		expect(await matcher(request(JSON.stringify("hello")), recorded("hello"))).toBe(-1);
++	});
++}
