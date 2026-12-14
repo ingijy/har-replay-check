@@ -4,6 +4,7 @@
 
 - Run the checker from its own repository or a GitHub release archive. Use `--demo` for a two-state cart and `--viewer` to save a self-contained offline page.
 - Check one or more literal paths with the GitHub Action. It runs locally on the runner and reports the same exit codes as the CLI.
+- Check a closed Robot Framework Browser recording with a reusable keyword. Compare a local cart with native page and context replay.
 - Remove the dependency on the parent shopping benchmark and verify the packed distribution in an empty directory. The matching rules are unchanged.
 
 ## 0.1.2 · 2026-12-14

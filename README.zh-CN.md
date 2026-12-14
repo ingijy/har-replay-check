@@ -4,6 +4,8 @@
 
 [English](README.md) · [公开样本与复现方法](study/README.md) · [反馈问题](CONTRIBUTING.md)
 
+使用 Robot Framework Browser 时，可以在关闭上下文后运行[检查关键字和回放示例](integrations/robotframework/README.md)。
+
 如果完整的轮询响应需要按顺序循环，可以试用 [playwright-advanced-har 适配器](integrations/advanced-har/README.md)。它适用于原版 1.4.1。请先修复缺失正文的录制。遇到必须停留在最终状态的场景，应避免循环。
 
 ## 两分钟上手

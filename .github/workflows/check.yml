@@ -88,3 +88,22 @@ jobs:
           else
             bash verify-post.sh
           fi
+
+  robot-framework:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Record a loopback cart with Browser, then replay offline with Playwright
+        run: |
+          python3 -m venv "$RUNNER_TEMP/robot"
+          source "$RUNNER_TEMP/robot/bin/activate"
+          python3 -m pip install --disable-pip-version-check --quiet 'robotframework-browser[bb]==21.1.0'
+          node integrations/robotframework/run.mjs
