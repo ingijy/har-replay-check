@@ -1,0 +1,69 @@
+name: HAR Replay Check
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      matrix:
+        node: ['20.12.2', '24']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm test
+      - run: bash test/pack.sh
+      - name: Run the local action on a clean fixture
+        uses: ./
+        with:
+          files: examples/cart-phased.har
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      BROWSER_CHANNEL: chrome
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run check:browser
+      - run: npm run check:engine
+      - run: node examples/benchmark.mjs
+
+  download:
+    if: github.event_name == 'push' || github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check the public tarball outside a checkout
+        env:
+          REF: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+        run: |
+          url="https://github.com/$GITHUB_REPOSITORY/archive/$REF.tar.gz"
+          npx --yes "$url" --demo
+          npx --yes "$url" --viewer
+          test -s har-replay-check.html

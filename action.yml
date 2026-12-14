@@ -1,0 +1,9 @@
+name: HAR Replay Check
+description: Check embedded Playwright HAR fixtures for stale or missing responses without uploading recordings
+inputs:
+  files:
+    description: One file path per line, relative to the checked-out workspace. No shell expansion.
+    required: true
+runs:
+  using: node24
+  main: action.cjs
