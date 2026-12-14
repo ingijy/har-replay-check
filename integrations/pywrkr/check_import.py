@@ -64,7 +64,13 @@ with tempfile.TemporaryDirectory() as temp:
             assert len(json.loads(result.stdout)["steps"]) == 6
         quiet = run("browser.har", with_browser_entries(cart, pseudo), args)
         assert quiet.returncode == 0 and quiet.stdout == baseline.stdout
-        assert quiet.stderr == baseline.stderr == ""
+        # The cart contains two PATCH bodies. URL-file mode should still warn about them.
+        assert quiet.stderr == baseline.stderr
+        assert "unsupported URL schemes" not in quiet.stderr
+        if fmt == "url-file":
+            assert "2 HAR entries with request bodies" in quiet.stderr
+        else:
+            assert quiet.stderr == ""
         original = run("68-http.har", page, args)
         large = run("68-http-12-data.har", with_images, args)
         assert original.returncode == large.returncode == 0
