@@ -47,7 +47,7 @@ def check_files(directory):
             body = response["content"]
             if name.endswith(".zip"):
                 with ZipFile(directory / name) as trace:
-                    text = trace.read("resources/" + body["_sha1"]).decode()
+                    text = trace.read(body["_file"]).decode()
             else:
                 text = body["text"]
             actual.append((path, response["status"], text))
