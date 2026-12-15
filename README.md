@@ -15,7 +15,7 @@ These selections were [checked with Playwright's own HAR backend](study/conforma
 
 Using Robot Framework Browser? [Check a recording after closing the context](integrations/robotframework/README.md) and try the local example with page and context routing.
 
-For repeated polls that should cycle in order, try the [optional playwright-advanced-har adapter](integrations/advanced-har/README.md). It runs against the unmodified 1.4.1 library. Check for missing bodies before choosing a replay strategy.
+For repeated polls that should cycle in order, playwright-advanced-har 1.5.0 provides [`roundRobin()`](https://github.com/NoamGaash/playwright-advanced-har/tree/v1.5.0#examples). The [standalone adapter and comparisons](integrations/advanced-har/README.md) retain the pinned 1.4.1 baseline for reproduction. Check for missing bodies before choosing a replay strategy.
 
 ## Try it
 
@@ -118,6 +118,11 @@ The [phase algorithm](study/README.md#when-is-the-phase-count-minimal) minimizes
 With Node 24 in the repository root, run `npm ci --ignore-scripts`, then `npx playwright install chromium`. Run `npm run check:browser`. To use an installed Google Chrome instead of downloading a browser, set `BROWSER_CHANNEL=chrome` before running the check.
 
 [The optional browser suite](study/browser.mjs) opens the generated file, imports a fictional recording, checks the JSON download, and uses `page.routeFromHAR` on a synthetic shop. It checks actual response bodies and sends the resulting cart through a two-product price check in both orders. No sampled third-party site or recorded URL is needed. A passing browser check does not establish behavior in another application.
+
+## Related upstream releases
+
+- playwright-advanced-har [v1.5.0](https://github.com/NoamGaash/playwright-advanced-har/releases/tag/v1.5.0) includes [opt-in rotation for tied HAR matches (#143)](https://github.com/NoamGaash/playwright-advanced-har/pull/143) and [matching identical nonempty POST bodies before JSON parsing (#144)](https://github.com/NoamGaash/playwright-advanced-har/pull/144). The [reproduction scripts](integrations/advanced-har/README.md) preserve comparisons against the pinned 1.4.1 baseline.
+- pywrkr [v3.0.0](https://github.com/kurok/pywrkr/releases/tag/v3.0.0) includes [diagnostics for skipped WebSocket and other unsupported HAR URLs (#401)](https://github.com/kurok/pywrkr/pull/401), making unsupported entries visible during HAR import.
 
 ## Evidence and limits
 
