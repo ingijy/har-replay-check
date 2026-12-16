@@ -14,7 +14,8 @@ function validate(ok, message) {
   if (!ok) throw new InputError(message);
 }
 export function parseHar(text) {
-  try { return JSON.parse(text.replace(/^\uFEFF/, '')); }
+  validate(typeof text === 'string', 'Expected a plain JSON HAR. Unzip archives first.');
+  try { return JSON.parse(text.replace(/^\\uFEFF/, '')); }
   catch { throw new InputError('Expected a plain JSON HAR. Unzip archives first.'); }
 }
 
