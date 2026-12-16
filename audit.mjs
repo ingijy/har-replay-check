@@ -15,7 +15,8 @@ function validate(ok, message) {
 }
 export function parseHar(text) {
   validate(typeof text === 'string', 'Expected a plain JSON HAR. Unzip archives first.');
-  try { return JSON.parse(text.replace(/^\\uFEFF/, '')); }
+  const input = text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
+  try { return JSON.parse(input); }
   catch { throw new InputError('Expected a plain JSON HAR. Unzip archives first.'); }
 }
 
