@@ -60,6 +60,11 @@ function compile(har) {
     const id = index + 1, q = entry?.request, r = entry?.response;
     validate(typeof q?.url === 'string' && q.url && typeof q.method === 'string' &&
       q.method && validHeaders(q.headers), 'Invalid request at #' + id);
+    let requestUrl;
+    try { requestUrl = new URL(q.url); }
+    catch { throw new InputError('Invalid absolute request URL at #' + id); }
+    validate(!q.url.includes('#') && !requestUrl.hash,
+      'Request URL must not contain a fragment at #' + id);
     validate(Number.isInteger(r?.status) && (r.status === -1 || r.status >= 100 && r.status <= 599) &&
       validHeaders(r.headers), 'Invalid response at #' + id);
     // Null = unresolved bytes. Undefined = no POST payload object was recorded.
