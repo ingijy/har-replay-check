@@ -167,3 +167,20 @@ test('request URLs must be absolute and fragment-free', () => {
     );
   }
 });
+
+
+test('redirect Location fragments do not change the follow-up HTTP request URL', () => {
+  const withFragment = run(
+    row('', { path: 'start', status: 302, location: '/done?state=ready#section' }),
+    row('ok', { path: 'done?state=ready' })
+  );
+  assert.equal(withFragment.results[0].selected, 2);
+  assert.equal(withFragment.results[0].kind, 'redirect');
+
+  const emptyFragment = run(
+    row('', { path: 'start', status: 302, location: '/done#' }),
+    row('ok', { path: 'done' })
+  );
+  assert.equal(emptyFragment.results[0].selected, 2);
+  assert.equal(emptyFragment.results[0].kind, 'redirect');
+});

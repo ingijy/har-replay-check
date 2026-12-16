@@ -138,8 +138,14 @@ function resolve(probe, lookup) {
     if (seen.has(chosen.id)) return { first, problem: 'cycle' };
     seen.add(chosen.id);
     if (chosen.location === undefined) return { first, final: chosen };
-    try { url = new URL(chosen.location, url).href; }
-    catch { return { first, problem: 'bad-location' }; }
+    try {
+      const target = new URL(chosen.location, url);
+      // Fragments are client-side identifiers and are never sent in the
+      // follow-up HTTP request. Keep Location for response comparison, but
+      // resolve the next HAR request against the fragment-free URL.
+      target.hash = '';
+      url = target.href;
+    } catch { return { first, problem: 'bad-location' }; }
     if (([301, 302].includes(chosen.status) && method === 'POST') ||
         (chosen.status === 303 && !['HEAD', 'GET'].includes(method))) method = 'GET';
   }
