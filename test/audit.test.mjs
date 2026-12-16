@@ -126,6 +126,12 @@ test('no reflected strings in JSON or parse errors', () => {
   assert.throws(() => parseHar('{' + secret), e => e instanceof InputError && !e.message.includes(secret));
   assert.equal(audit(parseHar('\uFEFF' + JSON.stringify(fixture(row('ok'))))).exit, 0);
 });
+test('parseHar rejects non-string input with a typed input error', () => {
+  for (const value of [null, undefined, {}, [], Buffer.from('{}'), 42]) {
+    assert.throws(() => parseHar(value), error => error instanceof InputError);
+  }
+});
+
 test('invalid and empty data fail visibly', () => {
   for (const bad of [null, {}, fixture(), fixture(null), fixture(row({text:42})),
     fixture(row({encoding:'base64',text:'@@'})), fixture(row('x',{status:0})),
