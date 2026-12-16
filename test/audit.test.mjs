@@ -151,3 +151,19 @@ test('phase name cannot collide with an existing fixture header', () => {
   const headers = [header('X-Replay-Check-Phase','1')];
   assert.deepEqual(run(row('a',{headers}), row('b',{headers})).plan.remainingCompleted, []);
 });
+
+
+test('request URLs must be absolute and fragment-free', () => {
+  const valid = fixture(row('ok', { path: 'a?next=%23section' }));
+  assert.equal(audit(valid).exit, 0);
+
+  for (const url of ['relative/path', 'https://[', 'https://example.test/a#section',
+    'https://example.test/a#']) {
+    const bad = fixture(row('ok'));
+    bad.log.entries[0].request.url = url;
+    assert.throws(
+      () => audit(bad),
+      error => error instanceof InputError && !error.message.includes(url)
+    );
+  }
+});
