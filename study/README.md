@@ -56,7 +56,11 @@ For an earlier position *i* and later position *j*, the possible cuts are gaps *
 
 This proves minimality for that constraint set. Unequal inputs can also compete, and incomplete entries or redirect paths can still interfere. We add a fresh header to both sides in memory, redo every lookup and report unresolved completed requests and pending selections. When a plan succeeds on the modeled completed rows, its size attains the lower bound under this phase convention. Without a witness there may still be a header-scoring issue. A missing plan is not a clean bill of health.
 
-[An independent enumeration](../test/partition.test.mjs) checks all 5,460 sequences of lengths one to six with two endpoints and two possible bodies against every possible partition. [The differential test](conformance.mjs) also checks 1,966 requests in 101 generated fixtures and 1,512 additional lookups after suggested splits. These include repeated fields, byte payloads, multipart requests and redirect errors.
+[An independent enumeration](../test/partition.test.mjs) checks all 5,460 sequences of lengths one to six with two endpoints and two possible bodies against every possible partition. [The differential test](conformance.mjs) also checks 1,974 requests in 102 generated fixtures and 1,512 additional lookups after suggested splits. These include repeated fields, byte payloads, multipart requests and redirect errors.
+
+### Redirects with fragments
+
+For a non-navigation lookup, [Playwright 1.62.1](https://github.com/microsoft/playwright/blob/v1.62.1/packages/playwright-core/src/server/harBackend.ts) follows a redirect by comparing the serialized target URL against recorded request URLs. A `Location` of `/done#` therefore misses a row recorded as `/done`. Removing the fragment made [one development revision](https://github.com/ingijy/har-replay-check/commit/3051fc591a0cf292a5aa08ef4485d9bd2201a86c) incorrectly predict success. The [eight-row regression fixture](../test/helpers.mjs) checks named, empty and fragment-only targets against the engine, alongside successful query-string and encoded `%23` controls. This tests the offline lookup only. The study of 71 public files above uses separate inputs.
 
 ## Reproduce
 

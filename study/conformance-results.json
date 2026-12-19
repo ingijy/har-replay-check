@@ -2,8 +2,8 @@
   "node": "v24.24.0",
   "playwright": "1.62.1",
   "seed": 710634,
-  "syntheticFixtures": 101,
-  "checked": 1966,
+  "syntheticFixtures": 102,
+  "checked": 1974,
   "phaseChecks": 1512,
   "demo": {
     "cart": [

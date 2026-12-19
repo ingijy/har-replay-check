@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Restore Playwright's exact redirect lookup for targets ending in `#` or containing a fragment. A development change after v0.2.0 could incorrectly accept a recording without the matching target. [Reproduce the regression](study/README.md#redirects-with-fragments).
+
 ## 0.2.0 · 2026-12-14
 
 - Run the checker from its own repository or a GitHub release archive. Use `--demo` for a two-state cart and `--viewer` to save a self-contained offline page.
