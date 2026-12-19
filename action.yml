@@ -1,9 +1,13 @@
 name: HAR Replay Check
 description: Check embedded Playwright HAR fixtures for stale or missing responses without uploading recordings
 inputs:
+  scope:
+    description: Use files for explicit paths, or pull-request for changed .har files in a PR merge checkout.
+    required: false
+    default: files
   files:
-    description: One file path per line, relative to the checked-out workspace. No shell expansion.
-    required: true
+    description: Required for scope files. One literal workspace-relative path per line. Omit for pull-request.
+    required: false
 runs:
   using: node24
   main: action.cjs

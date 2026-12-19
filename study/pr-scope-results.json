@@ -1,0 +1,93 @@
+{
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "fullUpdate": {
+    "files": 82,
+    "exit0": 56,
+    "exit1": 24,
+    "exit2": 2,
+    "warningsAtExit0": 6,
+    "entries": 977,
+    "checked": 974,
+    "omitted": 3,
+    "counts": {
+      "same": 800,
+      "omitted": 3,
+      "pending": 57,
+      "equivalent": 69,
+      "incomplete": 37,
+      "changed": 11
+    }
+  },
+  "changedOnly": {
+    "files": 22,
+    "exit0": 20,
+    "exit1": 1,
+    "exit2": 1,
+    "warningsAtExit0": 1,
+    "entries": 131,
+    "checked": 129,
+    "omitted": 2,
+    "counts": {
+      "same": 124,
+      "omitted": 2,
+      "pending": 3,
+      "equivalent": 1,
+      "incomplete": 1
+    }
+  },
+  "laterDirectory": {
+    "files": 81,
+    "exit0": 60,
+    "exit1": 19,
+    "exit2": 2,
+    "warningsAtExit0": 9,
+    "entries": 989,
+    "checked": 986,
+    "omitted": 3,
+    "counts": {
+      "same": 821,
+      "omitted": 3,
+      "pending": 53,
+      "equivalent": 69,
+      "incomplete": 33,
+      "changed": 10
+    }
+  },
+  "originalSample": {
+    "files": 57,
+    "exit0": 47,
+    "exit1": 9,
+    "exit2": 1,
+    "warningsAtExit0": 4,
+    "entries": 469,
+    "checked": 467,
+    "omitted": 2,
+    "counts": {
+      "same": 384,
+      "omitted": 2,
+      "pending": 15,
+      "equivalent": 47,
+      "incomplete": 14,
+      "changed": 7
+    }
+  },
+  "extraFiles": {
+    "files": 24,
+    "exit0": 13,
+    "exit1": 10,
+    "exit2": 1,
+    "warningsAtExit0": 5,
+    "entries": 520,
+    "checked": 519,
+    "omitted": 1,
+    "counts": {
+      "same": 437,
+      "pending": 38,
+      "changed": 3,
+      "equivalent": 22,
+      "incomplete": 19,
+      "omitted": 1
+    }
+  }
+}

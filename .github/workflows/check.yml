@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: ${{ matrix.node }}
@@ -31,6 +32,12 @@ jobs:
         uses: ./
         with:
           files: examples/cart-phased.har
+      - name: Check the pull request merge checkout
+        if: github.event_name == 'pull_request' && matrix.node == '24'
+        uses: ./
+        continue-on-error: true
+        with:
+          scope: pull-request
 
   browser:
     runs-on: ubuntu-24.04
