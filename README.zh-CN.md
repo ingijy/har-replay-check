@@ -2,7 +2,7 @@
 
 **请求返回 200，拿到的却可能是旧数据。** 这个工具在本地检查 Playwright 的 HAR 录制文件，逐条说明回放可能选中哪条记录，以及哪些状态变化会消失。
 
-[下载离线查看器](https://github.com/ingijy/har-replay-check/releases/download/v0.2.0/har-replay-check.html) · [English](README.md) · [公开样本与复现方法](study/README.md) · [反馈问题](CONTRIBUTING.md)
+[下载离线查看器](https://github.com/ingijy/har-replay-check/releases/download/v0.2.0/har-replay-check.html) · [只检查 PR 改动的录制](#只检查-pr-改动的录制) · [English](README.md) · [公开样本与复现方法](study/README.md) · [反馈问题](CONTRIBUTING.md)
 
 ## 用自己的录制试一次
 
@@ -17,6 +17,20 @@
 使用 Robot Framework Browser 时，可以在关闭上下文后运行[检查关键字和回放示例](integrations/robotframework/README.md)。
 
 如果完整的轮询响应需要按顺序循环，可以试用 [playwright-advanced-har 适配器](integrations/advanced-har/README.md)。它适用于原版 1.4.1。请先修复缺失正文的录制。遇到必须停留在最终状态的场景，应避免循环。
+
+## 只检查 PR 改动的录制
+
+把 [changed-har.yml](examples/changed-har.yml) 复制到项目的 `.github/workflows/changed-har.yml`。下一次有 PR 时，在 Actions 的运行摘要里查看结果。示例默认只提示，即使任务显示绿色也要看摘要。删除该文件即可停用。示例固定到 v0.2.0 之后的提交，旧版不支持这个模式。
+
+保留 `pull_request` 默认的合并提交和 `fetch-depth: 2`，使用 `scope: pull-request`，省略 `files`。检查器读取 Git 中新增或修改的整份 `.har` 文件，包括大写扩展名和重命名后的文件，跳过删除的文件和工作区改动。没有符合条件的改动会显示 0 份。缺少父提交、遇到符号链接或读到 Git LFS 指针会返回 2。
+
+摘要优先显示需要处理的结果。日志按 Git 的顺序列出文件编号。若要查找 `HAR 2`，在本地同一个合并提交上执行下面的命令，读取第二行，再用查看器或命令行核对提示的记录。请把路径保留在本地。
+
+```sh
+git diff --name-only --no-renames --diff-filter=AMT HEAD^1 HEAD -- ':(icase,glob)**/*.har'
+```
+
+在[一次历史改动的复算](study/README.md#checking-only-changed-recordings)中，82 份录制有 22 份被修改，按改动检查保留了其中两份非零结果。单个问题可能早于本次修改。要检查其他录制，仍需单独做全量检查。
 
 ## 两分钟上手
 

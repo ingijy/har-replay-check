@@ -1,0 +1,19 @@
+# Copy to .github/workflows/changed-har.yml. Review the Actions summary after a PR.
+name: Review changed HAR recordings
+on: pull_request
+permissions:
+  contents: read
+
+jobs:
+  recordings:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: ingijy/har-replay-check@49cfa8c790768492f10229a0c39bc1e75ef42bd7
+        continue-on-error: true
+        with:
+          scope: pull-request

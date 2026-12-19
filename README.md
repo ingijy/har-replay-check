@@ -4,7 +4,7 @@
 
 **Will Playwright replay the response you recorded?** Check `routeFromHAR` fixtures offline. The CLI uses Node.js 20.12+ and has no runtime dependencies.
 
-[Download the offline viewer](https://github.com/ingijy/har-replay-check/releases/download/v0.2.0/har-replay-check.html) · [Check one recording](#check-one-recording) · [中文说明](README.zh-CN.md) · [Study](study/README.md) · [Contribute](CONTRIBUTING.md)
+[Download the offline viewer](https://github.com/ingijy/har-replay-check/releases/download/v0.2.0/har-replay-check.html) · [Check one recording](#check-one-recording) · [Check changed files in a PR](#github-actions) · [中文说明](README.zh-CN.md) · [Study](study/README.md) · [Contribute](CONTRIBUTING.md)
 
 A cart is empty, then a user adds an item. Both reads return HTTP 200. If the requests look identical to the HAR matcher, both can replay the empty cart. This tool shows the winning row for every recorded request and tests where a phase change would help.
 
@@ -91,6 +91,22 @@ The CLI numbers files and entries from 1. The JSON report includes `first` (firs
 To install a local command, run `npm pack` here and install the resulting archive with `npm install --save-dev ./har-replay-check-0.2.0.tgz` in a consuming project. The distribution is available from this source directory. No registry account is required. The archive contains the CLI, matcher, two samples and viewer builder. The full study and test suite live in the checkout.
 
 ## GitHub Actions
+
+### Check changed recordings
+
+Copy [changed-har.yml](examples/changed-har.yml) to `.github/workflows/changed-har.yml`. On your next pull request, open the workflow summary even if the job is green. The example is advisory and pins a commit newer than v0.2.0. Remove the workflow file to stop the check.
+
+Keep the default `pull_request` merge checkout with `fetch-depth: 2`. Set `scope: pull-request` and omit `files`. The Action compares the merge commit with its first parent and reads the committed version of each added or modified `.har` file, including uppercase extensions and rename destinations. It skips deletions and local edits. A missing parent or a file it cannot check, such as a symlink or Git LFS pointer, produces exit 2. Zero files means there were no matching changes.
+
+The summary puts errors and warnings first. The step log lists every file by number in Git order. To identify `HAR 2`, run the following locally at the same merge commit and read the second line. Keep the paths private.
+
+```sh
+git diff --name-only --no-renames --diff-filter=AMT HEAD^1 HEAD -- ':(icase,glob)**/*.har'
+```
+
+Check the reported entries in the [offline viewer](#check-one-recording) or CLI. In [one historical update](study/README.md#checking-only-changed-recordings), this narrowed the review from 82 recordings to 22 while preserving the two nonzero results in the changed set. A finding can predate the edit. Keep a separate full audit if you need coverage of unchanged files.
+
+### Check a fixed list of recordings
 
 In a workflow with a push or pull request trigger, supply one literal workspace-relative path per line. Paths may include spaces. Shell expansion and globbing are disabled. The action runs the same CLI, requires no package installation and propagates its exit code.
 
