@@ -2,7 +2,18 @@
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 const files = (process.env.INPUT_FILES || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-if (!files.length) {
+const scope = process.env.INPUT_SCOPE || 'files';
+if (scope === 'pull-request' && !files.length) {
+  import('./action-pr.mjs').then(({ run }) => {
+    process.exitCode = run();
+  }).catch(() => {
+    console.log('HAR Replay Check could not finish the PR check.');
+    process.exitCode = 2;
+  });
+} else if (scope !== 'files') {
+  console.log('Use scope files with paths, or scope pull-request without paths.');
+  process.exitCode = 2;
+} else if (!files.length) {
   console.error('Specify at least one HAR file in the files input.');
   process.exitCode = 2;
 } else {

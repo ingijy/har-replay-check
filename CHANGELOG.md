@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add an opt-in `scope: pull-request` for the GitHub Action. It checks added or modified HARs from the merge commit and summarizes findings by number. The default still accepts literal paths. [Review a historical example and the directory coverage check](study/README.md#checking-only-changed-recordings).
 - Restore Playwright's exact redirect lookup for targets ending in `#` or containing a fragment. A development change after v0.2.0 could incorrectly accept a recording without the matching target. [Reproduce the regression](study/README.md#redirects-with-fragments).
 
 ## 0.2.0 · 2026-12-14

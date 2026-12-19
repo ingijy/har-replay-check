@@ -31,6 +31,36 @@ As of 0.1.2, two more lookups are excluded from the comparison. In fixture 59, e
 
 For each scenario all **630** comparable terminal selections, status codes and response bodies matched the real Playwright 1.62.1 backend. These are repeated lookups on the same fixtures. They are not independent observations, a general accuracy estimate, adoption by those projects, or evidence that any upstream CI run failed. Three changed probes belong to a library demonstrating custom matchers intentionally.
 
+## Checking only changed recordings
+
+Would a reviewer get the same findings on the files they changed if they skipped the rest? A [fixture update](https://github.com/NDLANO/editorial-frontend/commit/efd80dd6ef81933570fcfcdb9438b8af54c3e3dd) in NDLA's editorial frontend modified 22 of the 82 HARs in `e2e/apiMocks` relative to [its parent](https://github.com/NDLANO/editorial-frontend/commit/9058bab12b7e3962bb82d12da3a02ed33051d925). We compared both directory trees, ran the Action locally in a simulated merge checkout and cross-checked each selected file with the CLI.
+
+| Scope at the update | Files | Exit 0 | Exit 1 | Exit 2 | Requests checked by Playwright |
+|---|---:|---:|---:|---:|---:|
+| Whole directory | 82 | 56 | 24 | 2 | 974 of 977 |
+| Changed files only | 22 | 20 | 1 | 1 | 129 of 131 |
+
+All 22 per-file exit codes and category counts agreed. Two selected files had pending lookups. One of those also lacked body bytes, so the overall exit was 2. Another selected file had an `incomplete` warning at exit 0. Skipping 60 unchanged files left 24 nonzero results outside the review. Those findings remain relevant for a separate full audit. The check covers whole files and cannot attribute an individual finding to a particular edit.
+
+The [later directory](https://github.com/NDLANO/editorial-frontend/tree/f9fb5e039baf4883da058659e342dc8719c2b684/e2e/apiMocks) contains 81 HARs. Only 57 appeared in the original code-search sample above. Keeping the same revision and the recorded headers, we checked the full directory to measure the effect of that selection.
+
+| Scope at the later revision | Files | Exit 0 | Exit 1 | Exit 2 | Requests checked by Playwright |
+|---|---:|---:|---:|---:|---:|
+| Original search sample | 57 | 47 | 9 | 1 | 467 of 469 |
+| Additional directory entries | 24 | 13 | 10 | 1 | 519 of 520 |
+| Whole directory | 81 | 60 | 19 | 2 | 986 of 989 |
+
+The original sample missed 11 of the 21 files with nonzero exits at that revision. For a coverage claim, enumerate the Git tree. Keep the 71-file study above as a fixed comparison set. Counts across the two revisions overlap. Pending responses can be intentional and omitted bytes limit what we can verify. This is an offline exercise. It tells us neither whether the project's tests failed nor whether its maintainers use the tool.
+
+To reproduce the [aggregate results](pr-scope-results.json), follow the [Playwright 1.62.1 setup](#reproduce) and supply a local clone of `NDLANO/editorial-frontend` containing all three revisions.
+
+```sh
+node study/pr-scope.mjs /path/to/editorial-frontend > pr-scope-local.json
+diff -u study/pr-scope-results.json pr-scope-local.json
+```
+
+The [script](pr-scope.mjs) reads the three pinned directory objects directly. To check a pin, use `git -C /path/to/editorial-frontend rev-parse 'efd80dd6ef81933570fcfcdb9438b8af54c3e3dd:e2e/apiMocks'`. It checks the Action's ordered blob selection against two independent file inventories, then compares available responses with the real backend using recorded headers. The recorded run used a local Git object store reconstructed from public blobs and verified against all three directory IDs. Raw HARs stay out of this repository.
+
 ## One reproducible case
 
 In [fixture 40](https://github.com/NDLANO/editorial-frontend/blob/f9fb5e039baf4883da058659e342dc8719c2b684/e2e/apiMocks/status_change.spec.ts_can_change_status_correctly.har), requests **#4 and #19** are GETs with the same URL and matching request header multiset. Both responses are HTTP 200. Their JSON revision numbers and current status fields differ. The [test](https://github.com/NDLANO/editorial-frontend/blob/f9fb5e039baf4883da058659e342dc8719c2b684/e2e/specs/status_change.spec.ts) already advances a [checkpoint](https://github.com/NDLANO/editorial-frontend/blob/f9fb5e039baf4883da058659e342dc8719c2b684/e2e/apiMock.ts) during later edits. This is a useful case for studying whether headers distinguish every state.
