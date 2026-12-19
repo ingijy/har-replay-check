@@ -13,6 +13,7 @@ body:
     attributes:
       label: What did you try?
       options:
+        - Other or unspecified
         - A recording from a test suite I work on
         - A public fixture from another project
         - A bundled example or a synthetic case
