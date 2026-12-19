@@ -139,12 +139,9 @@ function resolve(probe, lookup) {
     seen.add(chosen.id);
     if (chosen.location === undefined) return { first, final: chosen };
     try {
-      const target = new URL(chosen.location, url);
-      // Fragments are client-side identifiers and are never sent in the
-      // follow-up HTTP request. Keep Location for response comparison, but
-      // resolve the next HAR request against the fragment-free URL.
-      target.hash = '';
-      url = target.href;
+      // Playwright's non-navigation HAR lookup compares the serialized URL
+      // directly with recorded keys, including any trailing '#' or fragment.
+      url = new URL(chosen.location, url).href;
     } catch { return { first, problem: 'bad-location' }; }
     if (([301, 302].includes(chosen.status) && method === 'POST') ||
         (chosen.status === 303 && !['HEAD', 'GET'].includes(method))) method = 'GET';

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { audit, parseHar, InputError } from '../audit.mjs';
-import { fixture, header, row } from './helpers.mjs';
+import { fixture, header, redirectFragments, row } from './helpers.mjs';
 const run = (...entries) => audit(fixture(...entries));
 const kinds = (...entries) => run(...entries).results.map(r => r.kind);
 const h = v => header('X-Phase', v);
@@ -168,19 +168,17 @@ test('request URLs must be absolute and fragment-free', () => {
   }
 });
 
+test('Playwright HAR lookup keeps named, empty and fragment-only redirect targets', () => {
+  const { results, exit } = audit(redirectFragments());
+  assert.equal(exit, 1);
+  for (const r of results.slice(0, 3)) {
+    assert.equal(r.kind, 'missing');
+    assert.equal(r.selected, null);
+  }
+});
 
-test('redirect Location fragments do not change the follow-up HTTP request URL', () => {
-  const withFragment = run(
-    row('', { path: 'start', status: 302, location: '/done?state=ready#section' }),
-    row('ok', { path: 'done?state=ready' })
-  );
-  assert.equal(withFragment.results[0].selected, 2);
-  assert.equal(withFragment.results[0].kind, 'redirect');
-
-  const emptyFragment = run(
-    row('', { path: 'start', status: 302, location: '/done#' }),
-    row('ok', { path: 'done' })
-  );
-  assert.equal(emptyFragment.results[0].selected, 2);
-  assert.equal(emptyFragment.results[0].kind, 'redirect');
+test('redirects preserve query strings and percent-encoded number signs', () => {
+  const { results } = audit(redirectFragments());
+  assert.deepEqual(results.slice(3, 5).map(r => [r.kind, r.selected]),
+    [['redirect', 7], ['redirect', 8]]);
 });

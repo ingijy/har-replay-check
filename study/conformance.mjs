@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { verify, phaseFixture, engineVersion } from './engine.mjs';
-import { row, fixture, header } from '../test/helpers.mjs';
+import { row, fixture, header, redirectFragments } from '../test/helpers.mjs';
 
 const seed = 710634;
 let state = seed;
@@ -43,6 +43,7 @@ for (const status of [301,302,303,307,308]) {
       row('result', { path:'dest', method:target, post:'abc' })));
   }
 }
+builders.push(redirectFragments());
 let checked = 0, phaseChecks = 0;
 for (const [i, data] of builders.entries()) {
   const { report, checked: n } = await verify(data, {}, 'generated ' + i);

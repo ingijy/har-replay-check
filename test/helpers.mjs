@@ -9,3 +9,18 @@ export function row(body, { path = 'a', method = 'GET', headers = [], status = 2
   if (location !== undefined) response.headers.push(header('Location', location));
   return { request, response };
 }
+
+// All three fragment-free destinations exist. Only the last two redirects
+// should match. A literal '#' and the encoded path byte '%23' differ.
+export function redirectFragments() {
+  return fixture(
+    row('', { path: 'named', status: 302, location: '/done?state=ready#section' }),
+    row('', { path: 'empty', status: 302, location: '/done#' }),
+    row('', { path: 'local', status: 302, location: '#section' }),
+    row('', { path: 'query', status: 302, location: '/done?state=ready' }),
+    row('', { path: 'encoded', status: 302, location: '/done%23section' }),
+    row('plain', { path: 'done' }),
+    row('query', { path: 'done?state=ready' }),
+    row('encoded', { path: 'done%23section' })
+  );
+}
