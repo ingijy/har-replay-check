@@ -1,0 +1,39 @@
+name: Share a fixture check
+description: Tell us what happened when you checked a Playwright recording.
+title: "[Fixture] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue will be public. Keep recordings, traces, headers, personal data,
+        private links and logs local. Use made-up values if you need an example.
+        A false alarm or a reason to skip the check is useful too.
+  - type: dropdown
+    id: context
+    attributes:
+      label: What did you try?
+      options:
+        - A recording from a test suite I work on
+        - A public fixture from another project
+        - A bundled example or a synthetic case
+        - I could not run the check
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What did you expect, and what did you decide?
+      description: Describe one finding or obstacle. If you ran the browser test, what did it show?
+      placeholder: Two responses differed as expected during polling. I kept the recording and skipped the CI check.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Optional versions and context
+      placeholder: v0.2.0 viewer, Playwright 1.62.1, native routeFromHAR
+  - type: input
+    id: evidence
+    attributes:
+      label: Optional public reference
+      description: A public test, issue or workflow run you are free to share.

@@ -2,7 +2,17 @@
 
 **请求返回 200，拿到的却可能是旧数据。** 这个工具在本地检查 Playwright 的 HAR 录制文件，逐条说明回放可能选中哪条记录，以及哪些状态变化会消失。
 
-[English](README.md) · [公开样本与复现方法](study/README.md) · [反馈问题](CONTRIBUTING.md)
+[下载离线查看器](https://github.com/ingijy/har-replay-check/releases/download/v0.2.0/har-replay-check.html) · [English](README.md) · [公开样本与复现方法](study/README.md) · [反馈问题](CONTRIBUTING.md)
+
+## 用自己的录制试一次
+
+用浏览器打开下载的 HTML 文件，拖入一份正文内嵌、大小不超过 32 MiB 的纯 JSON HAR。无需安装 Node.js。选一个在操作前后读取同一接口的测试，对照操作后的预期状态和实际选中的记录。
+
+- 发现旧响应时，先确认测试需要区分这两个状态，再用真实浏览器检查操作后的结果。
+- 遇到正文缺失，按 `missingAt` 列出的编号检查原始记录。我们用 v0.2.0 检查[这份公开录制](https://github.com/hasadna/open-bus-map-search/blob/0c0c2ed7603062dce812fc53a1bcd938eb35e65f/tests/HAR/patterns.har)时，3 条缺失正文的记录影响了 6 次匹配。重新录制时要等响应下载完成。仅凭录制无法断言该项目的应用测试会失败。
+- 没有告警时也要跑真实测试。自定义匹配、导航和服务工作线程都可能改变结果。
+
+如果某条提示改变了你的决定、造成误判或让你不知如何处理，欢迎[反馈试用结果](https://github.com/ingijy/har-replay-check/issues/new?template=fixture-trial.yml)。请把原始录制和日志留在本地。[CI 示例](README.md#github-actions)默认只提示，试用时请查看步骤日志。
 
 使用 Robot Framework Browser 时，可以在关闭上下文后运行[检查关键字和回放示例](integrations/robotframework/README.md)。
 

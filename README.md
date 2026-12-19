@@ -2,7 +2,9 @@
 
 [![Tests](https://github.com/ingijy/har-replay-check/actions/workflows/check.yml/badge.svg)](https://github.com/ingijy/har-replay-check/actions/workflows/check.yml) · [Releases](https://github.com/ingijy/har-replay-check/releases)
 
-**Will Playwright replay the response you recorded?** An offline preflight for `routeFromHAR` fixtures. Zero runtime dependencies. Node.js 20.12+. [中文说明](README.zh-CN.md) · [Study and reproduction](study/README.md) · [Contribute](CONTRIBUTING.md)
+**Will Playwright replay the response you recorded?** Check `routeFromHAR` fixtures offline. The CLI uses Node.js 20.12+ and has no runtime dependencies.
+
+[Download the offline viewer](https://github.com/ingijy/har-replay-check/releases/download/v0.2.0/har-replay-check.html) · [Check one recording](#check-one-recording) · [中文说明](README.zh-CN.md) · [Study](study/README.md) · [Contribute](CONTRIBUTING.md)
 
 A cart is empty, then a user adds an item. Both reads return HTTP 200. If the requests look identical to the HAR matcher, both can replay the empty cart. This tool shows the winning row for every recorded request and tests where a phase change would help.
 
@@ -16,6 +18,22 @@ These selections were [checked with Playwright's own HAR backend](study/conforma
 Using Robot Framework Browser? [Check a recording after closing the context](integrations/robotframework/README.md) and try the local example with page and context routing.
 
 For repeated polls that should cycle in order, playwright-advanced-har 1.5.0 provides [`roundRobin()`](https://github.com/NoamGaash/playwright-advanced-har/tree/v1.5.0#examples). The [standalone adapter and comparisons](integrations/advanced-har/README.md) retain the pinned 1.4.1 baseline for reproduction. Check for missing bodies before choosing a replay strategy.
+
+## Check one recording
+
+Open the downloaded HTML file in a browser and drop in one plain HAR with embedded bodies (up to 32 MiB). The viewer works offline. Start with a test that reads the same endpoint before and after a change. Compare the selected row with the state your test expects after the change.
+
+Prefer the CLI? Replace the example path below with your own (up to 64 MiB). The first download needs a network connection. Processing stays local.
+
+```sh
+npx --yes https://github.com/ingijy/har-replay-check/archive/v0.2.0.tar.gz -- "tests/fixtures/cart.har"
+```
+
+- **Changed response** — check whether your test needs both states. Run the test with a state assertion after the change.
+- **Missing bytes** — start with the row numbers in `missingAt`. In a [public recording](https://github.com/hasadna/open-bus-map-search/blob/0c0c2ed7603062dce812fc53a1bcd938eb35e65f/tests/HAR/patterns.har), three incomplete rows affected six lookups in our v0.2.0 check. Re-record after the responses finish. This check alone cannot tell you whether the application test fails.
+- **No warning** — still run the browser test. Custom matchers, navigation and service workers can change what it receives.
+
+[Share a trial result](https://github.com/ingijy/har-replay-check/issues/new?template=fixture-trial.yml) if a finding helped, misled you or was hard to act on. Keep your recording and logs local.
 
 ## Try it
 
@@ -86,13 +104,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: ingijy/har-replay-check@v0.2.0
+      - uses: ingijy/har-replay-check@26abc0156b5f9c279e84a811e285b53d3c779097 # v0.2.0
+        continue-on-error: true
         with:
           files: |
             tests/fixtures/cart.har
 ```
 
-Adapt the fixture path to your repository. The command exits 1 for the deliberately stale cart example.
+Adapt the fixture path to your repository. This first run is advisory. Check the step log even when the job passes. The deliberately stale cart returns 1. Remove `continue-on-error` to enforce the check once you have reviewed the findings. Remove the step to stop running it.
 
 ## Read a finding
 
